@@ -15,6 +15,9 @@ export default class User extends compose(BaseModel, AuthFinder) {
   declare id: number
 
   @column()
+  declare avatar?: string
+
+  @column()
   declare fullName: string | null
 
   @column()
@@ -23,11 +26,14 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column({ serializeAs: null })
   declare password: string
 
-  @column({})
+  @column({ columnName: 'emailVerificationToken' })
   declare emailVerificationToken: string
 
-  @column({})
+  @column({ columnName: 'isEmailVerified' })
   public isEmailVerified: boolean = false
+
+  @column({})
+  declare role: 'admin' | 'user'
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
