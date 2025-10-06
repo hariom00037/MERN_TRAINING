@@ -1,6 +1,7 @@
 import User from '#models/user'
 import crypto from 'node:crypto'
 import mail from '@adonisjs/mail/services/main'
+import { MultipartFile } from '@adonisjs/core/bodyparser'
 
 interface Person {
   email: string
@@ -28,8 +29,16 @@ export class ServiceProviderService {
     return { token, user }
   }
 
-  static async registerUser(data: Person) {
+  static async registerUser(data: Person, avtar?: MultipartFile) {
     const user = await User.create(data)
+    if (avtar) {
+      await avtar.move('public/uploads/avtars', {
+        name: `${user.id}.${avtar.extname}`,
+        overwrite: true,
+      })
+      user.avatar = `uploads/avtars/${user.id}.${avtar.extname}`
+    }
+
     const token = crypto.randomBytes(32).toString('hex')
     user.emailVerificationToken = token
     await user.save()

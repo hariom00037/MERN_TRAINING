@@ -3,6 +3,11 @@ import { loginValidator, registerValidator } from '#validators/auth'
 import { HttpContext } from '@adonisjs/core/http'
 
 import { ServiceProviderService } from '#services/service_provider_service'
+import { MultipartFile } from '@adonisjs/core/bodyparser'
+import { sep, normalize } from 'node:path'
+import app from '@adonisjs/core/services/app'
+const PATH_TRAVERSAL_REGEX = /(?:^|[\\/])\.\.(?:[\\/]|$)/
+// import { MultipartFile } from '@adonisjs/core/bodyparser'
 
 export default class AuthController {
   async verifyEmail({ params, response }: HttpContext) {
@@ -36,7 +41,20 @@ export default class AuthController {
 
   async register({ request, response }: HttpContext) {
     const data = await request.validateUsing(registerValidator)
-    await ServiceProviderService.registerUser(data)
+    data.role = data.role ?? 'user'
+    if (data.role === 'admin') {
+      return response.badRequest({ message: 'admin cannot register' })
+    }
+    const avtarFile: MultipartFile | null = request.file('avatar', {
+      size: '5mb',
+      extnames: ['jpg', 'png', 'jpeg'],
+    })
+    console.log(avtarFile)
+
+    if (avtarFile && !avtarFile.isValid) {
+      return response.badRequest(avtarFile.errors)
+    }
+    await ServiceProviderService.registerUser(data, avtarFile ?? undefined)
     return response.json({
       message: 'Registration successful. Please check your email to verify your account.',
     })
@@ -48,5 +66,20 @@ export default class AuthController {
     return {
       user: auth.user,
     }
+  }
+
+  async uploadFile({ request, response }: HttpContext) {
+    const filePath = request.param('*').join(sep)
+    const normalizedPath = normalize(filePath)
+
+    if (PATH_TRAVERSAL_REGEX.test(normalizedPath)) {
+      return response.badRequest('Malformed path')
+    }
+
+    const absolutePath = app.makePath(
+      '/Users/dell/Desktop/Code/Adonis/authentication1/public/uploads/avtars',
+      normalizedPath
+    )
+    return response.download(absolutePath)
   }
 }

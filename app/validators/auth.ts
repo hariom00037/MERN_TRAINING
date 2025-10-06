@@ -13,6 +13,7 @@ export const registerValidator = vine.compile(
         return !match
       }),
     password,
+    role: vine.enum(['user', 'admin']).optional(),
   })
 )
 
