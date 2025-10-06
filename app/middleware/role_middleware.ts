@@ -12,7 +12,7 @@ export default class RoleMiddleware {
       return ctx.response.unauthorized({ messages: 'user must be logged in' })
     }
 
-    if (allowRole.includes(user.role)) {
+    if (!allowRole.includes(user.role)) {
       return ctx.response.forbidden({ messages: 'access denide' })
     }
 
