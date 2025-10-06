@@ -6,6 +6,7 @@ import { MultipartFile } from '@adonisjs/core/bodyparser'
 interface Person {
   email: string
   password: string
+  role: 'user' | 'admin'
 }
 
 export class ServiceProviderService {

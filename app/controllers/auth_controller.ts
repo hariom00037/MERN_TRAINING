@@ -26,8 +26,9 @@ export default class AuthController {
       user: {
         id: user.id,
         email: user.email,
+        role: user.role,
       },
-      token: token.token,
+      token,
     })
   }
 
@@ -42,9 +43,6 @@ export default class AuthController {
   async register({ request, response }: HttpContext) {
     const data = await request.validateUsing(registerValidator)
     data.role = data.role ?? 'user'
-    if (data.role === 'admin') {
-      return response.badRequest({ message: 'admin cannot register' })
-    }
     const avtarFile: MultipartFile | null = request.file('avatar', {
       size: '5mb',
       extnames: ['jpg', 'png', 'jpeg'],
